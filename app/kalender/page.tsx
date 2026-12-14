@@ -40,7 +40,7 @@ export default function KalenderPage() {
               <div className="flex items-center gap-2">
                 <Badge variant="accent">{work.status}</Badge>
                 <Button asChild size="sm" variant="outline">
-                  <Link href={`/pekerjaan/${work.slug}/`}>Detail</Link>
+                  <Link href={`/pekerjaan/${work.slug}/`} aria-label={`Detail pekerjaan ${work.title}`}>Detail</Link>
                 </Button>
               </div>
             </div>

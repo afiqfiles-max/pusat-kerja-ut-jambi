@@ -1,0 +1,8 @@
+/* Red Hat Display — SIL Open Font License 1.1, lihat OFL.txt.
+   Sumber: Google Fonts resmi (fonts.gstatic.com v21 + github.com/google/fonts).
+   Variable font, weight 300-900. Fallback stack bila file font tidak ikut tersalin. */
+@font-face{font-family:"Red Hat Display";font-style:normal;font-weight:300 900;font-display:swap;
+ src:url("RedHatDisplay-latin.woff2") format("woff2");}
+@font-face{font-family:"Red Hat Display";font-style:italic;font-weight:300 900;font-display:swap;
+ src:url("RedHatDisplay-Italic-latin.woff2") format("woff2");}
+:root{--font-ut:"Red Hat Display","Segoe UI",system-ui,-apple-system,Arial,sans-serif;}

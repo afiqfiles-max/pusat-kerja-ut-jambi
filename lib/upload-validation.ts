@@ -79,8 +79,10 @@ export function fileExtension(name: string): string {
 
 /** Nama file berbahaya: traversal, kontrol/bidi, reserved, double extension. */
 export function isDangerousFileName(name: string): boolean {
-  const trimmed = name.trim();
-  if (!trimmed || trimmed.length > 180) return true;
+  // Sengaja tanpa trim, sama seperti server: spasi/titik di ujung nama
+  // dipotong Windows sehingga ekstensi efektif bisa berubah.
+  const trimmed = name;
+  if (!trimmed.trim() || trimmed.length > 180) return true;
   if (/[\u0000-\u001F\u007F]/.test(trimmed)) return true;
   if (/[\u202A-\u202E\u2066-\u2069\u200B-\u200F\uFEFF]/.test(trimmed)) return true;
   if (trimmed.includes("/") || trimmed.includes("\\")) return true;
@@ -194,7 +196,12 @@ export function checkMagicBytes(bytes: Uint8Array, extension: string): boolean {
     case "ppt":
       return startsWith(bytes, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
     case "csv": {
-      const head = asciiAt(bytes, 0, Math.min(bytes.length, 512));
+      // BOM UTF-8 dibuang sebagai byte agar tidak menyembunyikan markup.
+      const start =
+        bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf
+          ? 3
+          : 0;
+      const head = asciiAt(bytes, start, Math.min(bytes.length - start, 512));
       if (head.includes("\u0000")) return false;
       const trimmed = head.replace(/^\uFEFF/, "").replace(/^\s+/, "");
       if (!trimmed || trimmed.startsWith("<")) return false;

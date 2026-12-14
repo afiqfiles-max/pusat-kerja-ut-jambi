@@ -1,16 +1,7 @@
 import Link from "next/link";
 import { FlaskConical, FolderOpen } from "lucide-react";
 import { DRIVE_PUBLIC_URL, snapshotMeta } from "@/lib/data";
-
-const NAV = [
-  { href: "/", label: "Beranda" },
-  { href: "/pekerjaan/", label: "Pekerjaan" },
-  { href: "/aset/", label: "Aset Berulang" },
-  { href: "/panduan-brand/", label: "Panduan Brand" },
-  { href: "/kalender/", label: "Kalender" },
-  { href: "/rekap/", label: "Rekap" },
-  { href: "/upload/", label: "Upload" },
-];
+import { SiteNav } from "@/components/domain/site-nav";
 
 export function SpikeBanner() {
   return (
@@ -39,20 +30,7 @@ export function SiteHeader() {
             Pekerjaan lintas format &amp; library aset berulang Universitas Terbuka Jambi
           </span>
         </Link>
-        <nav
-          aria-label="Utama"
-          className="mt-3 flex gap-1 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:[mask-image:none]"
-        >
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <SiteNav />
       </div>
     </header>
   );

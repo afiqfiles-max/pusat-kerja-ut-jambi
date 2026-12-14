@@ -24,7 +24,9 @@
   --accent-foreground: oklch(0.25 0.05 255);
   --destructive: oklch(0.577 0.215 27.325);
   --border: oklch(0.9 0.02 255);
-  --input: oklch(0.9 0.02 255);
+  /* Border kontrol wajib >= 3:1 lawan background (WCAG 1.4.11); nilai
+     lama oklch(0.9) hanya 1,35:1 di putih. */
+  --input: oklch(0.62 0.03 255);
   --ring: var(--ut-blue);
 }
 

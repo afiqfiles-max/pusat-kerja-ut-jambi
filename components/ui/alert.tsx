@@ -19,13 +19,17 @@ const Alert = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof alertVariants>
 >(({ className, variant, ...props }, ref) => (
-  <div ref={ref} role="alert" className={cn(alertVariants({ variant }), className)} {...props} />
+  // Tanpa role default: alert statis bukan live region. Pemanggil yang
+  // menampilkan alert dinamis wajib mengisi role="alert"/"status" sendiri.
+  <div ref={ref} className={cn(alertVariants({ variant }), className)} {...props} />
 ));
 Alert.displayName = "Alert";
 
 const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h5 ref={ref} className={cn("mb-1 font-medium leading-none tracking-tight", className)} {...props} />
+    // <p>, bukan <h5>: judul alert bukan heading dokumen dan h5 melompati
+    // urutan heading (h1 -> h5) untuk navigasi screen reader.
+    <p ref={ref} className={cn("mb-1 font-medium leading-none tracking-tight", className)} {...props} />
   ),
 );
 AlertTitle.displayName = "AlertTitle";

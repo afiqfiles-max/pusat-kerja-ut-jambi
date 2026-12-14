@@ -81,6 +81,7 @@ export default async function AsetDetailPage({
                     alt={`Preview ${asset.name}`}
                     width={1667}
                     height={1667}
+                    sizes="(max-width: 640px) 100vw, 512px"
                     className="h-auto max-h-[32rem] w-auto max-w-full object-contain"
                     priority
                   />

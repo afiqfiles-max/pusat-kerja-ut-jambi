@@ -8,11 +8,12 @@ const types = { ".html": "text/html", ".txt": "text/plain", ".png": "image/png",
 const server = createServer(async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
-    if (!path.startsWith(base)) throw new Error("outside base");
+    if (path !== base && !path.startsWith(base + "/")) throw new Error("outside base");
     path = path.slice(base.length) || "/";
     if (path.endsWith("/")) path += "index.html";
     const file = normalize(join(root, path));
-    if (!file.startsWith(normalize(root))) throw new Error("traversal");
+    const rootNorm = normalize(root).replace(/\/$/, "");
+    if (file !== rootNorm && !file.startsWith(rootNorm + "/")) throw new Error("traversal");
     const body = await readFile(file);
     res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" });
     res.end(body);

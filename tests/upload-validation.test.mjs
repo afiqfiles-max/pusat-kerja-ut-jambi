@@ -149,3 +149,14 @@ test("time-trap client", () => {
   assert.equal(isSubmittedTooFast(1000, 3000), false);
   assert.equal(isSubmittedTooFast(5000, 1000), false); // jam perangkat meleset
 });
+
+test("regresi review independen: spasi akhir nama dan BOM CSV", () => {
+  // Client wajib selaras server: nama ber-spasi akhir ditolak di browser,
+  // bukan lolos lalu ditolak endpoint.
+  assert.equal(isDangerousFileName("foto.png "), true);
+  assert.equal(isDangerousFileName(" foto.png"), false);
+  const bom = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode("<html>jahat")]);
+  assert.equal(checkMagicBytes(bom, "csv"), false);
+  const bomCsv = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode("nama,nilai\na,1")]);
+  assert.equal(checkMagicBytes(bomCsv, "csv"), true);
+});

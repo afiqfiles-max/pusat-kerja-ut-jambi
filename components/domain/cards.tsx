@@ -54,10 +54,10 @@ export function WorkCard({ work }: { work: WorkItem }) {
       </CardContent>
       <CardFooter className="gap-2">
         <Button asChild size="sm">
-          <Link href={`/pekerjaan/${work.slug}/`}>Lihat detail</Link>
+          <Link href={`/pekerjaan/${work.slug}/`} aria-label={`Lihat detail pekerjaan ${work.title}`}>Lihat detail</Link>
         </Button>
         <Button asChild size="sm" variant="outline">
-          <a href={work.driveUrl} target="_blank" rel="noreferrer">
+          <a href={work.driveUrl} target="_blank" rel="noreferrer" aria-label={`Buka folder Drive pekerjaan ${work.title} (tab baru)`}>
             <FolderOpen aria-hidden /> Drive
           </a>
         </Button>
@@ -117,11 +117,11 @@ export function AssetCard({ asset }: { asset: Asset }) {
       </CardContent>
       <CardFooter className="gap-2">
         <Button asChild size="sm" variant={waitingSource ? "outline" : "default"}>
-          <Link href={`/aset/${asset.slug}/`}>Lihat detail</Link>
+          <Link href={`/aset/${asset.slug}/`} aria-label={`Lihat detail aset ${asset.name}`}>Lihat detail</Link>
         </Button>
         {asset.variants?.[0] ? (
           <Button asChild size="sm" variant="outline">
-            <Link href={asset.variants[0].downloadPath} download>
+            <Link href={asset.variants[0].downloadPath} download aria-label={`Unduh PNG ${asset.name}`}>
               <Download aria-hidden /> Unduh PNG
             </Link>
           </Button>
@@ -132,17 +132,18 @@ export function AssetCard({ asset }: { asset: Asset }) {
 }
 
 export function PaletteSwatch({ color }: { color: PaletteColor }) {
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(color.hex);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      setState("copied");
     } catch {
-      setCopied(false);
+      setState("failed");
     }
+    window.setTimeout(() => setState("idle"), 3000);
   };
   return (
+    <>
     <button
       type="button"
       onClick={copy}
@@ -153,10 +154,12 @@ export function PaletteSwatch({ color }: { color: PaletteColor }) {
       <span className="block space-y-0.5 bg-card p-3">
         <span className="flex items-center justify-between font-semibold">
           {color.name}
-          {copied ? (
-            <span role="status" className="inline-flex items-center gap-1 text-xs text-primary">
+          {state === "copied" ? (
+            <span aria-hidden className="inline-flex items-center gap-1 text-xs text-primary">
               <Check className="size-3.5" aria-hidden /> Tersalin
             </span>
+          ) : state === "failed" ? (
+            <span aria-hidden className="text-xs text-destructive">Gagal menyalin</span>
           ) : (
             <Copy className="size-3.5 text-muted-foreground" aria-hidden />
           )}
@@ -167,5 +170,15 @@ export function PaletteSwatch({ color }: { color: PaletteColor }) {
         </span>
       </span>
     </button>
+    {/* Live region di luar button: aria-label button menelan kontennya,
+        jadi role=status di dalam button tidak diumumkan screen reader. */}
+    <span role="status" className="sr-only">
+      {state === "copied"
+        ? `HEX ${color.name} ${color.hex} tersalin`
+        : state === "failed"
+          ? `Gagal menyalin HEX ${color.name}. Salin manual: ${color.hex}`
+          : ""}
+    </span>
+    </>
   );
 }

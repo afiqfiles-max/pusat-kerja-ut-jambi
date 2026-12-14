@@ -90,7 +90,7 @@ export default function PanduanBrandPage() {
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground">{section.body}</p>
               <Button asChild variant="outline" size="sm">
-                <Link href={`/aset/${section.slug}/`}>Lihat status aset</Link>
+                <Link href={`/aset/${section.slug}/`} aria-label={`Lihat status aset ${section.title}`}>Lihat status aset</Link>
               </Button>
             </CardContent>
           </Card>

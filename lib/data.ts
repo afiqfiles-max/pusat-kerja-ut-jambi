@@ -102,7 +102,12 @@ export const categoryLabel = (slug: string) =>
 export const publicAssetPath = (path: string) =>
   `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${path}`;
 
-const files: FileRecord[] = snapshot.records.map((r) => ({
+// Defense-in-depth: portal hanya menampilkan record klasifikasi publik,
+// walau snapshot hasil generate/edit manual menyelundupkan record lain.
+// Pipeline dan guard staging adalah lapisan pertama; ini lapisan terakhir.
+const files: FileRecord[] = snapshot.records
+  .filter((r) => r.classification === "publik")
+  .map((r) => ({
   id: r.id,
   title: r.title,
   category: r.category,
@@ -232,36 +237,198 @@ export const assets: Asset[] = [
     "karakter-model",
     "Karakter/model UT belum diisi. Butuh file resmi plus status release sebelum ditandai bebas dipakai.",
   ),
-  waiting(
-    "tipografi-ut",
-    "Tipografi UT",
-    "warna-tipografi",
-    "Nama font resmi, lisensi, dan aturan pakai tipografi menunggu verifikasi GSM UT/Afiq.",
-  ),
-  waiting(
-    "template-desain-poster",
-    "Template Desain/Poster",
-    "template/desain-poster",
-    "Folder template desain/poster sudah dibuat di Drive publik saat spike, isinya belum diisi template nyata.",
-  ),
-  waiting(
-    "template-sertifikat",
-    "Template Sertifikat",
-    "template/sertifikat",
-    "Template sertifikat (tanpa data peserta bernama) belum diisi.",
-  ),
-  waiting(
-    "template-laporan",
-    "Template Laporan",
-    "template/laporan",
-    "Template laporan kegiatan belum diisi.",
-  ),
-  waiting(
-    "template-presentasi",
-    "Template Presentasi",
-    "template/presentasi",
-    "Template presentasi UT Jambi belum diisi.",
-  ),
+  {
+    slug: "tipografi-ut",
+    name: "Tipografi — Red Hat Display",
+    category: "warna-tipografi",
+    formats: ["woff2", "ttf", "css"],
+    rightsStatus:
+      "SIL Open Font License 1.1 (OFL.txt disertakan); sumber Google Fonts resmi, diunduh 14 Desember 2026. Font resmi GSM UT belum terverifikasi — ini font kerja generik UT Jambi.",
+    version: "14 Desember 2026",
+    source:
+      "Dibuat lokal di templates-ut-jambi/ berbasis GSM #034694/#FFDE00; BUKAN template resmi UT Pusat",
+    description:
+      "Red Hat Display variable (weight 300–900, normal + italic): WOFF2 latin/latin-ext untuk web dan TTF untuk instal desktop. fonts.css berisi @font-face lokal plus fallback stack.",
+    tags: ["font", "tipografi", "red hat display", "ofl"],
+    status: "tersedia",
+    variants: [
+      {
+        label: "WOFF2 latin variable",
+        format: "woff2",
+        dimensions: "30.672 byte",
+        fileName: "RedHatDisplay-latin.woff2",
+        downloadPath: "/assets/templates-ut-jambi/font/RedHatDisplay-latin.woff2",
+        driveUrl: "",
+        sourceUrl: "",
+        checksumSha256:
+          "f7a7830b81e351f89b91f0201de71c8d937e25df5a3e31ecca9b4ee877abedb7",
+      },
+      {
+        label: "TTF variable (instal desktop)",
+        format: "ttf",
+        dimensions: "98.360 byte",
+        fileName: "RedHatDisplay-Variable.ttf",
+        downloadPath: "/assets/templates-ut-jambi/font/RedHatDisplay-Variable.ttf",
+        driveUrl: "",
+        sourceUrl: "",
+        checksumSha256:
+          "46c9d4c4a2415e7e72020b318f5cda2bcbc9018d78b1a67e480a76d8d6e4b379",
+      },
+      {
+        label: "Lisensi OFL 1.1",
+        format: "txt",
+        dimensions: "4.394 byte",
+        fileName: "OFL.txt",
+        downloadPath: "/assets/templates-ut-jambi/font/OFL.txt",
+        driveUrl: "",
+        sourceUrl: "",
+        checksumSha256:
+          "435fbfb7e66988b2a06686a4cb966faec733f35d8fe100a1601573c27f3e0bb8",
+      },
+    ],
+    usageRules: ["Sertakan OFL.txt bila font didistribusikan; jangan menjual font-nya sendiri.",
+      "Jangan diklaim sebagai font resmi UT sebelum ada verifikasi GSM/Afiq."],
+  },
+  {
+    slug: "template-desain-poster",
+    name: "Template Desain/Poster (Generik UT Jambi)",
+    category: "template/desain-poster",
+    formats: ["html", "svg"],
+    rightsStatus:
+      "Template generik buatan lokal berbasis GSM; BUKAN template resmi UT Pusat. Logo di dalamnya mengikuti aturan logo UT.",
+    version: "14 Desember 2026",
+    source:
+      "Dibuat lokal di templates-ut-jambi/ berbasis GSM #034694/#FFDE00; BUKAN template resmi UT Pusat",
+    description:
+      "Poster A4 HTML siap cetak/PDF dan poster feed SVG 1080×1350. Placeholder judul, jadwal, tempat, kontak — tidak ada karakter/model karangan.",
+    tags: ["template", "poster", "desain", "generik"],
+    status: "tersedia",
+    variants: [
+      {
+        label: "Poster A4 HTML print",
+        format: "html",
+        dimensions: "A4 portrait, 2.108 byte",
+        fileName: "poster-a4.html",
+        downloadPath: "/assets/templates-ut-jambi/desain-poster/poster-a4.html",
+        driveUrl: "",
+        sourceUrl: "",
+        checksumSha256:
+          "f619901c3f993bc4f4805928d776fe9d68df9186d3d99d8fbfefe68690c56c7f",
+      },
+      {
+        label: "Poster feed SVG 1080×1350",
+        format: "svg",
+        dimensions: "1080×1350, 1.550 byte",
+        fileName: "poster-feed-1080x1350.svg",
+        downloadPath: "/assets/templates-ut-jambi/desain-poster/poster-feed-1080x1350.svg",
+        driveUrl: "",
+        sourceUrl: "",
+        checksumSha256:
+          "2e6450e86f76b6a1275e2eaf76ccc9d0fcd509620e7277a0365eee0db29735f3",
+      },
+    ],
+    usageRules: ["Ganti semua placeholder dan hapus disclaimer hanya setelah isi final disetujui Afiq.",
+      "SVG tidak menanam font; pasang Red Hat Display atau convert teks ke outline."],
+  },
+  {
+    slug: "template-sertifikat",
+    name: "Template Sertifikat (Generik UT Jambi)",
+    category: "template/sertifikat",
+    formats: ["html"],
+    rightsStatus:
+      "Template generik buatan lokal berbasis GSM; BUKAN template resmi UT Pusat.",
+    version: "14 Desember 2026",
+    source:
+      "Dibuat lokal di templates-ut-jambi/ berbasis GSM #034694/#FFDE00; BUKAN template resmi UT Pusat",
+    description:
+      "Sertifikat A4 landscape HTML print: nama penerima, kegiatan, nomor, dua penandatangan — semua placeholder, tanpa data peserta bernama.",
+    tags: ["template", "sertifikat", "generik"],
+    status: "tersedia",
+    variants: [
+      {
+        label: "Sertifikat A4 landscape HTML print",
+        format: "html",
+        dimensions: "A4 landscape, 2.186 byte",
+        fileName: "sertifikat-a4-landscape.html",
+        downloadPath: "/assets/templates-ut-jambi/sertifikat/sertifikat-a4-landscape.html",
+        driveUrl: "",
+        sourceUrl: "",
+        checksumSha256:
+          "10a94014d6c46ccd473353dd82c68db4cfd5100cd0abd5f665f597b703eba41c",
+      },
+    ],
+    usageRules: ["Data penerima bernama tidak disimpan di template/library publik.",
+      "Nomor dan penandatangan diisi dari keputusan resmi kegiatan, bukan karangan."],
+  },
+  {
+    slug: "template-laporan",
+    name: "Template Laporan (Generik UT Jambi)",
+    category: "template/laporan",
+    formats: ["html", "md"],
+    rightsStatus:
+      "Template generik buatan lokal berbasis GSM; BUKAN template resmi UT Pusat.",
+    version: "14 Desember 2026",
+    source:
+      "Dibuat lokal di templates-ut-jambi/ berbasis GSM #034694/#FFDE00; BUKAN template resmi UT Pusat",
+    description:
+      "Laporan kegiatan 7 bagian (ringkasan, pelaksanaan, capaian, dokumentasi, kendala) versi HTML print A4 dan Markdown.",
+    tags: ["template", "laporan", "generik"],
+    status: "tersedia",
+    variants: [
+      {
+        label: "Laporan HTML print A4",
+        format: "html",
+        dimensions: "A4 portrait, 2.594 byte",
+        fileName: "laporan-kegiatan.html",
+        downloadPath: "/assets/templates-ut-jambi/laporan/laporan-kegiatan.html",
+        driveUrl: "",
+        sourceUrl: "",
+        checksumSha256:
+          "b8448f445fdbe0e7bc3103b63952be905781fcf98c48b788781e4a7e64b9477f",
+      },
+      {
+        label: "Laporan Markdown",
+        format: "md",
+        dimensions: "1.279 byte",
+        fileName: "laporan-kegiatan.md",
+        downloadPath: "/assets/templates-ut-jambi/laporan/laporan-kegiatan.md",
+        driveUrl: "",
+        sourceUrl: "",
+        checksumSha256:
+          "63634f3c103e9d3f020c130965b7a2df61de0a4f4dd66035c912bc9503c99e9d",
+      },
+    ],
+    usageRules: ["Angka capaian wajib dari data kegiatan nyata plus bukti tautan/file."],
+  },
+  {
+    slug: "template-presentasi",
+    name: "Template Presentasi (Generik UT Jambi)",
+    category: "template/presentasi",
+    formats: ["html"],
+    rightsStatus:
+      "Template generik buatan lokal berbasis GSM; BUKAN template resmi UT Pusat.",
+    version: "14 Desember 2026",
+    source:
+      "Dibuat lokal di templates-ut-jambi/ berbasis GSM #034694/#FFDE00; BUKAN template resmi UT Pusat",
+    description:
+      "Slide HTML 16:9 lima halaman (cover, agenda, isi, data, penutup), cetak PDF 1 slide per halaman. PPTX belum dibuat karena library-nya tidak terpasang di VM.",
+    tags: ["template", "presentasi", "slide", "generik"],
+    status: "tersedia",
+    variants: [
+      {
+        label: "Slide HTML 16:9",
+        format: "html",
+        dimensions: "16:9, 5 slide, 2.889 byte",
+        fileName: "presentasi.html",
+        downloadPath: "/assets/templates-ut-jambi/presentasi/presentasi.html",
+        driveUrl: "",
+        sourceUrl: "",
+        checksumSha256:
+          "96d4ebf3b85bd260b75d40b61c34311fb1db80c529590a1c489ecef1fa986b1b",
+      },
+    ],
+    usageRules: ["Ganti placeholder; kontak/slogan hanya yang resmi dan disetujui."],
+  },
   waiting(
     "ikon-ilustrasi",
     "Ikon & Ilustrasi",
@@ -291,7 +458,7 @@ export const assets: Asset[] = [
 export const snapshotMeta = {
   generatedAt: snapshot.generated_at,
   libraryCategories: snapshot.library_categories,
-  recordCount: snapshot.records.length,
+  recordCount: files.length, // hanya publik, sama seperti yang ditampilkan
   mentahCount: files.filter((f) => f.stage === "mentah").length,
   finalCount: files.filter((f) => f.stage === "final").length,
 };

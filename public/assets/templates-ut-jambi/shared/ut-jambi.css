@@ -1,0 +1,10 @@
+/* Token GSM UT terverifikasi: Biru #034694, Kuning #FFDE00 (DESIGN.md/audit 14 Des 2026).
+   Turunan di bawah hanya tint/shade netral untuk layout, bukan warna identitas baru. */
+:root{--ut-biru:#034694;--ut-kuning:#FFDE00;--ut-biru-gelap:#02325f;--ut-biru-muda:#e8f0f8;
+ --tinta:#17222e;--abu:#5b6b7a;--garis:#d7e0e9;--kertas:#ffffff;}
+*{box-sizing:border-box} body{font-family:var(--font-ut,"Red Hat Display","Segoe UI",system-ui,Arial,sans-serif);color:var(--tinta);margin:0}
+.disclaimer{font-size:11px;letter-spacing:.02em;color:var(--abu);border:1px dashed var(--garis);
+ padding:6px 10px;border-radius:6px;background:#fbfcfe}
+.eyebrow{letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--ut-biru);font-size:12px}
+.bar-kuning{height:8px;background:var(--ut-kuning)}
+@media print{.no-print{display:none!important} body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

@@ -55,6 +55,9 @@ export function UploadForm() {
   const [turnstileToken, setTurnstileToken] = useState("");
   const turnstileBox = useRef<HTMLDivElement>(null);
   const turnstileWidget = useRef<string | undefined>(undefined);
+  // Guard sinkron anti double-submit: status React belum tentu ter-render
+  // saat Enter/klik kedua masuk selama validasi async berjalan.
+  const submitting = useRef(false);
 
   useEffect(() => {
     formStartedAt.current = Date.now();
@@ -84,6 +87,16 @@ export function UploadForm() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
+    try {
+      await submitOnce(event);
+    } finally {
+      submitting.current = false;
+    }
+  }
+
+  async function submitOnce(event: React.FormEvent<HTMLFormElement>) {
     const form = event.currentTarget;
     const data = new FormData(form);
 
@@ -92,10 +105,15 @@ export function UploadForm() {
       setStatus({ kind: "error", messages: ["Upload ditolak. Coba lagi."] });
       return;
     }
-    if (!file) {
-      setStatus({ kind: "error", messages: ["Pilih file dulu."] });
+    const fieldErrors: string[] = [];
+    if (!String(data.get("title") ?? "").trim()) fieldErrors.push("Judul / nama kegiatan wajib diisi.");
+    if (!String(data.get("category") ?? "").trim()) fieldErrors.push("Kategori wajib dipilih.");
+    if (!file) fieldErrors.push("Pilih file dulu.");
+    if (fieldErrors.length > 0) {
+      setStatus({ kind: "error", messages: fieldErrors });
       return;
     }
+    if (!file) return; // penyempitan tipe; sudah ditangani fieldErrors
     if (isSubmittedTooFast(formStartedAt.current)) {
       setStatus({
         kind: "error",
@@ -132,10 +150,16 @@ export function UploadForm() {
       for (let i = 0; i < bytes.length; i += 0x8000) {
         binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       }
-      let clientId = window.localStorage.getItem("pusat-kerja-client-id");
-      if (!clientId) {
+      let clientId = "";
+      try {
+        clientId = window.localStorage.getItem("pusat-kerja-client-id") ?? "";
+        if (!clientId) {
+          clientId = crypto.randomUUID();
+          window.localStorage.setItem("pusat-kerja-client-id", clientId);
+        }
+      } catch {
+        // Storage diblokir: pakai ID efemeral, upload tetap jalan.
         clientId = crypto.randomUUID();
-        window.localStorage.setItem("pusat-kerja-client-id", clientId);
       }
       const note = [
         `Judul: ${String(data.get("title") ?? "")}`,
@@ -172,6 +196,7 @@ export function UploadForm() {
       }
       setTurnstileToken("");
       if (!response.ok || result?.ok !== true) {
+        formStartedAt.current = Date.now();
         setStatus({
           kind: "error",
           messages: [
@@ -244,7 +269,7 @@ export function UploadForm() {
           name="file"
           type="file"
           required
-          aria-describedby="upload-file-bantuan upload-file-terpilih"
+          aria-describedby={file ? "upload-file-bantuan upload-file-terpilih" : "upload-file-bantuan"}
           accept={Object.keys(ALLOWED_TYPES).map((ext) => `.${ext}`).join(",")}
           onChange={(e) => {
             setFile(e.target.files?.[0] ?? null);
@@ -296,7 +321,7 @@ export function UploadForm() {
         </Alert>
       ) : null}
       {status.kind === "no-endpoint" ? (
-        <Alert variant="destructive">
+        <Alert variant="destructive" role="alert">
           <AlertTitle>File valid, tetapi belum terkirim</AlertTitle>
           <AlertDescription>
             Validasi browser lolos, namun endpoint karantina belum terhubung pada build

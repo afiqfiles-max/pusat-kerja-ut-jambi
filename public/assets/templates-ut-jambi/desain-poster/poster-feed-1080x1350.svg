@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" font-family="Red Hat Display, Segoe UI, Arial, sans-serif">
+<!-- Template generik UT Jambi berbasis GSM — BUKAN template resmi UT Pusat. Ganti semua teks [dalam kurung] sebelum dipakai. Font tidak tertanam di SVG: pasang Red Hat Display dari folder ../font/ atau convert teks ke outline sebelum kirim. Logo tidak disertakan di SVG; tambahkan ../shared/logo-universitas-terbuka.png di editor. -->
+<rect width="1080" height="1350" fill="#034694"/><rect y="1334" width="1080" height="16" fill="#FFDE00"/>
+<text x="80" y="150" font-size="30" font-weight="800" letter-spacing="6" fill="#FFDE00">UNIVERSITAS TERBUKA JAMBI</text>
+<text x="80" y="330" font-size="96" font-weight="900" fill="#ffffff">[Judul</text>
+<text x="80" y="445" font-size="96" font-weight="900" fill="#FFDE00">Kegiatan]</text>
+<text x="80" y="560" font-size="40" fill="#ffffff">[Penjelasan singkat satu baris]</text>
+<text x="80" y="625" font-size="40" fill="#ffffff">[baris kedua bila perlu]</text>
+<rect x="80" y="900" width="920" height="300" rx="28" fill="#ffffff"/>
+<text x="120" y="985" font-size="34" font-weight="700" fill="#034694">[Hari, tanggal] · [00.00 WIB]</text>
+<text x="120" y="1060" font-size="34" fill="#17222e">[Tempat / tautan resmi]</text>
+<text x="120" y="1135" font-size="34" fill="#17222e">[Kontak / pendaftaran resmi]</text>
+<text x="80" y="1290" font-size="22" fill="#ffffff" opacity="0.75">Template generik UT Jambi — bukan template resmi UT Pusat</text>
+</svg>
