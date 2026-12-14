@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Hourglass } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, Hourglass } from "lucide-react";
 import { PaletteSwatch } from "@/components/domain/cards";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { assets, categoryLabel } from "@/lib/data";
+import { assets, categoryLabel, publicAssetPath } from "@/lib/data";
 
 export function generateStaticParams() {
   return assets.map((asset) => ({ slug: asset.slug }));
@@ -64,6 +65,63 @@ export default async function AsetDetailPage({
             berisiko salah identitas dan hak pakai.
           </AlertDescription>
         </Alert>
+      ) : null}
+
+      {asset.variants?.length ? (
+        <section aria-label="Preview dan unduhan aset" className="space-y-4">
+          {asset.variants.map((variant) => (
+            <Card key={variant.fileName}>
+              <CardHeader>
+                <CardTitle className="text-base">{variant.label}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-center rounded-md border bg-white p-4 sm:p-8">
+                  <Image
+                    src={publicAssetPath(variant.downloadPath)}
+                    alt={`Preview ${asset.name}`}
+                    width={1667}
+                    height={1667}
+                    className="h-auto max-h-[32rem] w-auto max-w-full object-contain"
+                    priority
+                  />
+                </div>
+                <dl className="grid gap-2 text-sm sm:grid-cols-2">
+                  <div>
+                    <dt className="font-medium">Nama file</dt>
+                    <dd className="break-all text-muted-foreground">{variant.fileName}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-medium">Dimensi</dt>
+                    <dd className="text-muted-foreground">{variant.dimensions}</dd>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <dt className="font-medium">SHA-256</dt>
+                    <dd className="break-all font-mono text-xs text-muted-foreground">
+                      {variant.checksumSha256}
+                    </dd>
+                  </div>
+                </dl>
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild>
+                    <Link href={variant.downloadPath} download>
+                      <Download aria-hidden /> Unduh PNG
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline">
+                    <a href={variant.driveUrl} target="_blank" rel="noreferrer">
+                      <ExternalLink aria-hidden /> Buka di Drive
+                    </a>
+                  </Button>
+                  <Button asChild variant="ghost">
+                    <a href={variant.sourceUrl} target="_blank" rel="noreferrer">
+                      <ExternalLink aria-hidden /> File sumber resmi
+                    </a>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </section>
       ) : null}
 
       {asset.colors ? (

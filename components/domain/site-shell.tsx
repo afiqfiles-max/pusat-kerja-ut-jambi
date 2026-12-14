@@ -18,9 +18,9 @@ export function SpikeBanner() {
       <p className="mx-auto flex max-w-6xl items-start gap-2 px-4 py-2 text-xs font-medium sm:text-sm">
         <FlaskConical className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>
-          MVP dengan data SPIKE (dummy) dari snapshot {snapshotMeta.generatedAt}. Bukan
-          data pekerjaan UT nyata. Palet warna UT adalah satu-satunya aset terverifikasi
-          saat ini.
+          MVP dengan data pekerjaan SPIKE (dummy) dari snapshot {snapshotMeta.generatedAt}.
+          Bukan data pekerjaan UT nyata. Palet warna dan logo PNG UT sudah tersedia dari
+          sumber resmi.
         </span>
       </p>
     </div>

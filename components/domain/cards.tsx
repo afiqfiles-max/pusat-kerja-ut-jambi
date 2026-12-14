@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Copy, FolderOpen, Hourglass } from "lucide-react";
+import { Check, Copy, Download, FolderOpen, Hourglass } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +14,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { categoryLabel, type Asset, type PaletteColor, type WorkItem } from "@/lib/data";
+import {
+  categoryLabel,
+  publicAssetPath,
+  type Asset,
+  type PaletteColor,
+  type WorkItem,
+} from "@/lib/data";
 
 export function WorkCard({ work }: { work: WorkItem }) {
   return (
@@ -82,6 +89,17 @@ export function AssetCard({ asset }: { asset: Asset }) {
         <CardDescription>{asset.rightsStatus}</CardDescription>
       </CardHeader>
       <CardContent className="flex-1 space-y-3">
+        {asset.variants?.[0] ? (
+          <div className="flex h-44 items-center justify-center rounded-md border bg-white p-4">
+            <Image
+              src={publicAssetPath(asset.variants[0].downloadPath)}
+              alt={`Thumbnail ${asset.name}`}
+              width={1667}
+              height={1667}
+              className="max-h-full w-auto object-contain"
+            />
+          </div>
+        ) : null}
         {asset.colors ? (
           <div className="flex gap-2" aria-label="Swatch palet UT">
             {asset.colors.map((color) => (
@@ -96,10 +114,17 @@ export function AssetCard({ asset }: { asset: Asset }) {
         ) : null}
         <p className="line-clamp-3 text-sm text-muted-foreground">{asset.description}</p>
       </CardContent>
-      <CardFooter>
+      <CardFooter className="gap-2">
         <Button asChild size="sm" variant={waitingSource ? "outline" : "default"}>
           <Link href={`/aset/${asset.slug}/`}>Lihat detail</Link>
         </Button>
+        {asset.variants?.[0] ? (
+          <Button asChild size="sm" variant="outline">
+            <Link href={asset.variants[0].downloadPath} download>
+              <Download aria-hidden /> Unduh PNG
+            </Link>
+          </Button>
+        ) : null}
       </CardFooter>
     </Card>
   );

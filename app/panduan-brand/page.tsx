@@ -11,11 +11,6 @@ export const metadata: Metadata = { title: "Panduan Brand — Pusat Kerja UT Jam
 
 const WAITING_SECTIONS = [
   {
-    title: "Logo",
-    slug: "logo-identitas-ut",
-    body: "Varian logo resmi, clear space, dan ukuran minimum menunggu file dari sumber resmi UT/Afiq. Logo UT yang benar: lingkaran biru terbagi 5 bagian dengan pena berdiri di atas buku dan tulisan UNIVERSITAS TERBUKA — bukan globe bergaris lengkung.",
-  },
-  {
     title: "Tipografi",
     slug: "tipografi-ut",
     body: "Font resmi dan lisensinya menunggu verifikasi Graphic Standard Manual UT.",
@@ -64,12 +59,25 @@ export default function PanduanBrandPage() {
         </Button>
       </section>
 
+      <section aria-label="Logo" className="space-y-3">
+        <h2 className="text-lg font-semibold">Logo tersedia</h2>
+        <p className="max-w-3xl text-sm text-muted-foreground">
+          Logo Universitas Terbuka PNG transparan 1667×1667 dari halaman resmi FKIP UT
+          sudah masuk library atas verdict Afiq 14 Desember 2026. Jangan recolor atau
+          distorsi. SVG Pangkalpinang ditahan.
+        </p>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/aset/logo-identitas-ut/">Preview dan unduh logo</Link>
+        </Button>
+      </section>
+
       <Alert>
         <Hourglass aria-hidden />
         <AlertTitle>Sebagian panduan belum terisi</AlertTitle>
         <AlertDescription>
-          Logo, tipografi, karakter/model, fotografi, motion, dan template menunggu
-          sumber resmi UT atau file dari Afiq.
+          Logo PNG dan palet warna sudah tersedia. Tipografi, karakter/model,
+          fotografi, motion, dan template menunggu sumber resmi UT atau file dari Afiq.
+          SVG Pangkalpinang ditahan dan belum jadi master.
         </AlertDescription>
       </Alert>
 

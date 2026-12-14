@@ -1,8 +1,8 @@
 import snapshot from "@/data/snapshot.json";
 
 // Data MVP berasal dari snapshot spike 14 Desember 2026 (data dummy berlabel SPIKE),
-// ditambah aset palet UT terverifikasi. Logo/karakter/template TIDAK dikarang:
-// statusnya "menunggu sumber resmi/Afiq" sampai file resminya diisi.
+// ditambah palet UT terverifikasi dan logo PNG resmi hasil verdict Afiq
+// 14 Desember 2026. SVG Pangkalpinang ditahan; karakter/template tidak dikarang.
 
 export type FileRecord = {
   id: string;
@@ -41,6 +41,17 @@ export type PaletteColor = {
   role: string;
 };
 
+export type AssetVariant = {
+  label: string;
+  format: string;
+  dimensions: string;
+  fileName: string;
+  downloadPath: string;
+  driveUrl: string;
+  sourceUrl: string;
+  checksumSha256: string;
+};
+
 export type Asset = {
   slug: string;
   name: string;
@@ -53,6 +64,7 @@ export type Asset = {
   tags: string[];
   status: "tersedia" | "menunggu-sumber";
   colors?: PaletteColor[];
+  variants?: AssetVariant[];
   usageRules: string[];
 };
 
@@ -83,6 +95,11 @@ export const ASSET_CATEGORIES: Record<string, string> = {
 
 export const categoryLabel = (slug: string) =>
   WORK_CATEGORIES[slug] ?? ASSET_CATEGORIES[slug] ?? slug;
+
+// Next Image tidak menambahkan basePath ke file public/, sedangkan Next Link
+// untuk unduhan sudah menambahkannya. Prefix hanya untuk src gambar.
+export const publicAssetPath = (path: string) =>
+  `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${path}`;
 
 const files: FileRecord[] = snapshot.records.map((r) => ({
   id: r.id,
@@ -172,12 +189,41 @@ export const assets: Asset[] = [
       "Jangan mengganti HEX dengan perkiraan warna dari screenshot.",
     ],
   },
-  waiting(
-    "logo-identitas-ut",
-    "Logo & Identitas UT",
-    "logo-identitas",
-    "Varian logo resmi (SVG, PNG transparan, PNG putih, PDF) belum diisi. Logo UT yang benar berupa lingkaran biru terbagi 5 bagian dengan pena di atas buku — bukan globe bergaris lengkung. File resmi menunggu sumber resmi UT/Afiq, tidak dikarang di sini.",
-  ),
+  {
+    slug: "logo-identitas-ut",
+    name: "Logo & Identitas UT",
+    category: "logo-identitas",
+    formats: ["png"],
+    rightsStatus:
+      "Untuk publikasi resmi dan media komunikasi instansi; wajib mematuhi panduan identitas visual UT. Lisensi terbuka tidak dinyatakan sumber.",
+    version: "Verdict Afiq 14 Desember 2026",
+    source:
+      "Halaman resmi FKIP UT, tombol Download Logo (.PNG): https://fkip.ut.ac.id/akademik/logo-ut/",
+    description:
+      "Logo Universitas Terbuka PNG transparan 1667×1667. Lingkaran biru terbagi 5 bagian, pena berdiri di atas buku kuning, tulisan UNIVERSITAS TERBUKA di bawah buku. SVG Pangkalpinang ditahan atas verdict Afiq karena warna dan status penawarannya belum layak jadi master.",
+    tags: ["logo", "identitas", "png", "transparan", "universitas terbuka"],
+    status: "tersedia",
+    variants: [
+      {
+        label: "PNG transparan 1667×1667",
+        format: "png",
+        dimensions: "1667×1667 px, RGBA transparan, 132.664 byte",
+        fileName: "logo-universitas-terbuka.png",
+        downloadPath: "/assets/logo-universitas-terbuka.png",
+        driveUrl:
+          "https://drive.google.com/file/d/1J_ASPzT--Hjfl8jg54d1ryq8Rtg5ql1m/view?usp=drivesdk",
+        sourceUrl: "https://fkip.ut.ac.id/assets/uploads/2026/08/logo-ut.png",
+        checksumSha256:
+          "89c460469f89e5bcd83e306941a50ab7078c63bfde0f9477dd61c3b1359e87f7",
+      },
+    ],
+    usageRules: [
+      "Jangan recolor, distorsi, atau mengubah proporsi logo.",
+      "Pakai untuk publikasi resmi dan media komunikasi instansi sesuai panduan identitas visual UT.",
+      "Warna piksel file sumber tidak persis GSM #034694/#FFDE00; file dipertahankan apa adanya tanpa recolor.",
+      "SVG Pangkalpinang belum boleh dipakai sebagai master; statusnya ditahan.",
+    ],
+  },
   waiting(
     "karakter-model-ut",
     "Karakter/Model UT",
