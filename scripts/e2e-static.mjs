@@ -30,6 +30,9 @@ const checks = [
   ["/aset/", 200, "Logo &amp; Identitas UT"],
   ["/aset/logo-identitas-ut/", 200, "logo-universitas-terbuka.png"],
   ["/aset/palet-warna-ut/", 200, "#034694"],
+  ["/aset/template-laporan-kegiatan/", 200, "Template Laporan Kegiatan"],
+  ["/aset/tipografi-ut/", 200, "File ini tidak punya preview gambar"],
+  ["/assets/templates-ut-jambi/preview/laporan-kegiatan-1.png", 200, null],
   ["/panduan-brand/", 200, "Panduan"],
   ["/kalender/", 200, "Kalender"],
   ["/rekap/", 200, "Rekap"],
@@ -47,6 +50,12 @@ for (const [path, status, needle] of checks) {
   const ok = response.status === status && (!needle || text.includes(needle));
   console.log(`${ok ? "PASS" : "FAIL"} ${path} HTTP ${response.status}`);
   if (!ok) failed++;
+}
+for (const path of ["/aset/template-laporan-kegiatan/", "/aset/tipografi-ut/", "/aset/"]) {
+  const text = await (await fetch(origin + path)).text();
+  const badImg = /<img[^>]+src="[^"]+\.(?:html|md|woff2|ttf|txt)(?:\?[^"]*)?"/i.test(text);
+  console.log(`${badImg ? "FAIL" : "PASS"} ${path} no non-image img src`);
+  if (badImg) failed++;
 }
 server.close();
 if (failed) process.exit(1);

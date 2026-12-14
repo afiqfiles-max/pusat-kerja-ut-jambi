@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Download, ExternalLink, Hourglass } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, FileText, Hourglass } from "lucide-react";
 import { PaletteSwatch } from "@/components/domain/cards";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -76,15 +76,24 @@ export default async function AsetDetailPage({
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-center rounded-md border bg-white p-4 sm:p-8">
-                  <Image
-                    src={publicAssetPath(variant.downloadPath)}
-                    alt={`Preview ${asset.name}`}
-                    width={1667}
-                    height={1667}
-                    sizes="(max-width: 640px) 100vw, 512px"
-                    className="h-auto max-h-[32rem] w-auto max-w-full object-contain"
-                    priority
-                  />
+                  {variant.thumbnailPath ||
+                  ["png", "jpg", "jpeg", "webp", "gif", "svg"].includes(variant.format) ? (
+                    <Image
+                      src={publicAssetPath(variant.thumbnailPath ?? variant.downloadPath)}
+                      alt={`Preview ${asset.name}`}
+                      width={1200}
+                      height={900}
+                      sizes="(max-width: 640px) 100vw, 512px"
+                      className="h-auto max-h-[32rem] w-auto max-w-full object-contain"
+                      priority
+                    />
+                  ) : (
+                    <div className="py-10 text-center text-muted-foreground">
+                      <FileText className="mx-auto size-12" aria-hidden />
+                      <p className="mt-3 font-medium uppercase">{variant.format}</p>
+                      <p className="text-sm">File ini tidak punya preview gambar. Unduh untuk membuka.</p>
+                    </div>
+                  )}
                 </div>
                 <dl className="grid gap-2 text-sm sm:grid-cols-2">
                   <div>
@@ -105,19 +114,23 @@ export default async function AsetDetailPage({
                 <div className="flex flex-wrap gap-2">
                   <Button asChild>
                     <Link href={variant.downloadPath} download>
-                      <Download aria-hidden /> Unduh PNG
+                      <Download aria-hidden /> Unduh {variant.format.toUpperCase()}
                     </Link>
                   </Button>
-                  <Button asChild variant="outline">
-                    <a href={variant.driveUrl} target="_blank" rel="noreferrer">
-                      <ExternalLink aria-hidden /> Buka di Drive
-                    </a>
-                  </Button>
-                  <Button asChild variant="ghost">
-                    <a href={variant.sourceUrl} target="_blank" rel="noreferrer">
-                      <ExternalLink aria-hidden /> File sumber resmi
-                    </a>
-                  </Button>
+                  {variant.driveUrl ? (
+                    <Button asChild variant="outline">
+                      <a href={variant.driveUrl} target="_blank" rel="noreferrer">
+                        <ExternalLink aria-hidden /> Buka di Drive
+                      </a>
+                    </Button>
+                  ) : null}
+                  {variant.sourceUrl ? (
+                    <Button asChild variant="ghost">
+                      <a href={variant.sourceUrl} target="_blank" rel="noreferrer">
+                        <ExternalLink aria-hidden /> File sumber resmi
+                      </a>
+                    </Button>
+                  ) : null}
                 </div>
               </CardContent>
             </Card>

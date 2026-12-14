@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Copy, Download, FolderOpen, Hourglass } from "lucide-react";
+import { Check, Copy, Download, FileText, FolderOpen, Hourglass } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -91,14 +91,23 @@ export function AssetCard({ asset }: { asset: Asset }) {
       <CardContent className="flex-1 space-y-3">
         {asset.variants?.[0] ? (
           <div className="flex h-44 items-center justify-center rounded-md border bg-white p-4">
-            <Image
-              src={publicAssetPath(asset.variants[0].thumbnailPath ?? asset.variants[0].downloadPath)}
-              alt={`Thumbnail ${asset.name}`}
-              width={384}
-              height={384}
-              sizes="384px"
-              className="max-h-full w-auto object-contain"
-            />
+            {asset.variants[0].thumbnailPath ||
+            ["png", "jpg", "jpeg", "webp", "gif", "svg"].includes(asset.variants[0].format) ? (
+              <Image
+                src={publicAssetPath(asset.variants[0].thumbnailPath ?? asset.variants[0].downloadPath)}
+                alt={`Thumbnail ${asset.name}`}
+                width={384}
+                height={384}
+                sizes="384px"
+                className="max-h-full w-auto object-contain"
+              />
+            ) : (
+              <div className="text-center text-muted-foreground">
+                <FileText className="mx-auto size-10" aria-hidden />
+                <p className="mt-2 text-sm font-medium uppercase">{asset.variants[0].format}</p>
+                <p className="text-xs">Preview visual tidak tersedia</p>
+              </div>
+            )}
           </div>
         ) : null}
         {asset.colors ? (
@@ -121,8 +130,8 @@ export function AssetCard({ asset }: { asset: Asset }) {
         </Button>
         {asset.variants?.[0] ? (
           <Button asChild size="sm" variant="outline">
-            <Link href={asset.variants[0].downloadPath} download aria-label={`Unduh PNG ${asset.name}`}>
-              <Download aria-hidden /> Unduh PNG
+            <Link href={asset.variants[0].downloadPath} download aria-label={`Unduh ${asset.variants[0].format.toUpperCase()} ${asset.name}`}>
+              <Download aria-hidden /> Unduh {asset.variants[0].format.toUpperCase()}
             </Link>
           </Button>
         ) : null}
