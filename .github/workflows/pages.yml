@@ -1,0 +1,81 @@
+name: Deploy GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      indexing:
+        description: "Indexing mesin pencari (default noindex sampai Afiq putuskan)"
+        type: choice
+        options:
+          - noindex
+          - index
+        default: noindex
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Pages (base_path untuk project site)
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependency
+        run: npm ci
+      - name: Guard staging publik (tanpa admin/secret/data terbatas)
+        run: node scripts/check-public.mjs
+      - name: Lint + typecheck + test
+        run: |
+          npm run lint
+          npm run typecheck
+          npm test
+      - name: Build static export
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_UPLOAD_ENDPOINT: ${{ vars.NEXT_PUBLIC_UPLOAD_ENDPOINT }}
+          SITE_INDEXING: ${{ inputs.indexing || vars.SITE_INDEXING || 'noindex' }}
+        run: npm run build
+      - name: Siapkan artifact (nojekyll + robots terpilih)
+        env:
+          INDEXING: ${{ inputs.indexing || vars.SITE_INDEXING || 'noindex' }}
+        run: |
+          set -eu
+          touch out/.nojekyll
+          case "$INDEXING" in
+            noindex|index) ;;
+            *) echo "SITE_INDEXING tidak valid: $INDEXING (pilih noindex atau index)"; exit 1 ;;
+          esac
+          cp ".github/robots-${INDEXING}.txt" out/robots.txt
+          test ! -e out/admin
+          node scripts/check-public.mjs
+          echo "robots terpilih: ${INDEXING}"
+          cat out/robots.txt
+          test -f out/index.html
+      - name: Upload artifact Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy ke GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
