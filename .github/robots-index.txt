@@ -1,0 +1,4 @@
+# Pusat Kerja UT Jambi - INDEX
+# Hanya dipakai setelah Afiq eksplisit memutuskan portal boleh diindeks.
+User-agent: *
+Allow: /

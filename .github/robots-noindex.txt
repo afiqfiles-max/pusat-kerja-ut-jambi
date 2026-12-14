@@ -1,0 +1,5 @@
+# Pusat Kerja UT Jambi - NOINDEX (default)
+# Mesin pencari diminta tidak mengindeks sampai Afiq memutuskan index.
+# robots.txt bukan proteksi akses; halaman tetap bisa dibuka via link.
+User-agent: *
+Disallow: /
