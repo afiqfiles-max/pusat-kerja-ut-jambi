@@ -1,0 +1,8 @@
+{
+  "color": {
+    "ut": {
+      "biru": {"$type": "color", "$value": "#034694"},
+      "kuning": {"$type": "color", "$value": "#FFDE00"}
+    }
+  }
+}

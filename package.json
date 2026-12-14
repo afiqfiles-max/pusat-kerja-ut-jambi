@@ -7,7 +7,9 @@
     "lint": "eslint .",
     "start": "next start",
     "test": "node --test \"tests/*.test.mjs\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node scripts/e2e-static.mjs",
+    "test:e2e:browser": "node scripts/e2e-browser.mjs"
   },
   "version": "0.1.0",
   "dependencies": {

@@ -47,6 +47,7 @@ export type AssetVariant = {
   dimensions: string;
   fileName: string;
   downloadPath: string;
+  thumbnailPath?: string;
   driveUrl: string;
   sourceUrl: string;
   checksumSha256: string;
@@ -210,6 +211,7 @@ export const assets: Asset[] = [
         dimensions: "1667×1667 px, RGBA transparan, 132.664 byte",
         fileName: "logo-universitas-terbuka.png",
         downloadPath: "/assets/logo-universitas-terbuka.png",
+        thumbnailPath: "/assets/logo-universitas-terbuka-thumb.png",
         driveUrl:
           "https://drive.google.com/file/d/1J_ASPzT--Hjfl8jg54d1ryq8Rtg5ql1m/view?usp=drivesdk",
         sourceUrl: "https://fkip.ut.ac.id/assets/uploads/2026/08/logo-ut.png",

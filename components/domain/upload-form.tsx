@@ -244,6 +244,7 @@ export function UploadForm() {
           name="file"
           type="file"
           required
+          aria-describedby="upload-file-bantuan upload-file-terpilih"
           accept={Object.keys(ALLOWED_TYPES).map((ext) => `.${ext}`).join(",")}
           onChange={(e) => {
             setFile(e.target.files?.[0] ?? null);
@@ -251,13 +252,13 @@ export function UploadForm() {
           }}
           className="h-auto py-2 file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-primary-foreground hover:file:bg-primary/90"
         />
-        <p className="text-xs text-muted-foreground">
+        <p id="upload-file-bantuan" className="text-xs text-muted-foreground">
           Format diterima: {Object.keys(ALLOWED_TYPES).join(", ")}. Executable, script,
           HTML, dan SVG ditolak. Video/file di atas 25 MB dikirim lewat Drive atau chat
           ke Utari.
         </p>
         {file ? (
-          <p className="text-sm text-muted-foreground">
+          <p id="upload-file-terpilih" role="status" className="text-sm text-muted-foreground">
             Terpilih: <span className="font-medium text-foreground">{file.name}</span> (
             {formatBytes(file.size)})
           </p>
@@ -283,7 +284,7 @@ export function UploadForm() {
       </div>
 
       {status.kind === "error" ? (
-        <Alert variant="destructive">
+        <Alert variant="destructive" role="alert">
           <AlertTitle>Upload belum terkirim</AlertTitle>
           <AlertDescription>
             <ul className="list-disc pl-5">
@@ -305,7 +306,7 @@ export function UploadForm() {
         </Alert>
       ) : null}
       {status.kind === "sent" ? (
-        <Alert>
+        <Alert role="status">
           <AlertTitle>Masuk karantina</AlertTitle>
           <AlertDescription>
             File diterima endpoint karantina. File baru tampil publik setelah validasi,

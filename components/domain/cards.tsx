@@ -92,10 +92,11 @@ export function AssetCard({ asset }: { asset: Asset }) {
         {asset.variants?.[0] ? (
           <div className="flex h-44 items-center justify-center rounded-md border bg-white p-4">
             <Image
-              src={publicAssetPath(asset.variants[0].downloadPath)}
+              src={publicAssetPath(asset.variants[0].thumbnailPath ?? asset.variants[0].downloadPath)}
               alt={`Thumbnail ${asset.name}`}
-              width={1667}
-              height={1667}
+              width={384}
+              height={384}
+              sizes="384px"
               className="max-h-full w-auto object-contain"
             />
           </div>
@@ -153,7 +154,7 @@ export function PaletteSwatch({ color }: { color: PaletteColor }) {
         <span className="flex items-center justify-between font-semibold">
           {color.name}
           {copied ? (
-            <span className="inline-flex items-center gap-1 text-xs text-primary">
+            <span role="status" className="inline-flex items-center gap-1 text-xs text-primary">
               <Check className="size-3.5" aria-hidden /> Tersalin
             </span>
           ) : (
