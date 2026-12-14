@@ -1,8 +1,7 @@
 import snapshot from "@/data/snapshot.json";
 
-// Data MVP berasal dari snapshot spike 14 Desember 2026 (data dummy berlabel SPIKE),
-// ditambah palet UT terverifikasi dan logo PNG resmi hasil verdict Afiq
-// 14 Desember 2026. SVG Pangkalpinang ditahan; karakter/template tidak dikarang.
+// Katalog publik hanya berisi pekerjaan dan file nyata yang sudah
+// diklasifikasikan publik. Aset berulang diisi perlahan dari sumber sah.
 
 export type FileRecord = {
   id: string;
@@ -12,6 +11,7 @@ export type FileRecord = {
   format: string;
   stage: "mentah" | "final";
   classification: string;
+  date: string;
   driveUrl: string;
   size: number;
   mimeType: string;
@@ -30,7 +30,6 @@ export type WorkItem = {
   fileNames: string[];
   driveUrl: string;
   dateLabel: string;
-  isSpike: boolean;
   files: FileRecord[];
 };
 
@@ -102,43 +101,93 @@ export const categoryLabel = (slug: string) =>
 export const publicAssetPath = (path: string) =>
   `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${path}`;
 
-// Defense-in-depth: portal hanya menampilkan record klasifikasi publik,
-// walau snapshot hasil generate/edit manual menyelundupkan record lain.
-// Pipeline dan guard staging adalah lapisan pertama; ini lapisan terakhir.
-const files: FileRecord[] = snapshot.records
-  .filter((r) => r.classification === "publik")
-  .map((r) => ({
-  id: r.id,
-  title: r.title,
-  category: r.category,
-  output: r.output,
-  format: r.format,
-  stage: r.stage as "mentah" | "final",
-  classification: r.classification,
-  driveUrl: r.drive_url,
-  size: r.size,
-  mimeType: r.mime_type,
-}));
+// Defense-in-depth: portal hanya menampilkan pekerjaan dan record
+// klasifikasi publik, walau snapshot hasil generate/edit manual
+// menyelundupkan data lain. Pipeline dan guard staging adalah lapisan
+// pertama; ini lapisan terakhir.
+type SnapshotRecord = {
+  id: string;
+  title: string;
+  category: string;
+  output: string;
+  format: string;
+  stage: "mentah" | "final";
+  classification: string;
+  date?: string;
+  drive_url: string;
+  size: number;
+  mime_type: string;
+};
 
-export const works: WorkItem[] = [
-  {
-    id: snapshot.work.id,
-    slug: "spike-pekerjaan-dummy",
-    title: snapshot.work.title,
-    category: snapshot.work.category,
-    outputs: snapshot.work.outputs,
-    formats: [...new Set(files.map((f) => f.format))],
-    status: "SPIKE — dummy",
-    description:
-      "Pekerjaan dummy hasil spike teknis 14 Desember 2026 untuk membuktikan folder 01-mentah/02-final, publish Drive Viewer, dan snapshot publik. Bukan pekerjaan UT nyata.",
-    tags: ["SPIKE", "dummy"],
-    fileNames: files.map((f) => f.title),
-    driveUrl: snapshot.work.drive_url,
-    dateLabel: "14 Desember 2026 WIB",
-    isSpike: true,
-    files,
-  },
-];
+type SnapshotWork = {
+  id: string;
+  title: string;
+  category: string;
+  outputs: string[];
+  classification?: string;
+  drive_url: string;
+};
+
+const publicSnapshot = snapshot as unknown as {
+  generated_at: string;
+  work: SnapshotWork | null;
+  records: SnapshotRecord[];
+  library_categories: string[];
+};
+
+const files: FileRecord[] = publicSnapshot.records
+  .filter((record) => record.classification === "publik")
+  .map((record) => ({
+    id: record.id,
+    title: record.title,
+    category: record.category,
+    output: record.output,
+    format: record.format,
+    stage: record.stage,
+    classification: record.classification,
+    date: record.date ?? "",
+    driveUrl: record.drive_url,
+    size: record.size,
+    mimeType: record.mime_type,
+  }));
+
+const slugify = (value: string) =>
+  value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "pekerjaan";
+
+const snapshotWork =
+  publicSnapshot.work?.classification === "publik" ? publicSnapshot.work : null;
+const latestFileDate = files
+  .map((file) => file.date)
+  .filter(Boolean)
+  .sort()
+  .at(-1);
+
+export const works: WorkItem[] = snapshotWork
+  ? [
+      {
+        id: snapshotWork.id,
+        slug: slugify(snapshotWork.title || snapshotWork.id),
+        title: snapshotWork.title,
+        category: snapshotWork.category,
+        outputs: snapshotWork.outputs,
+        formats: [...new Set(files.map((file) => file.format))],
+        status: "Publik",
+        description: `Pekerjaan publik kategori ${categoryLabel(snapshotWork.category)}.`,
+        tags: [snapshotWork.category, ...snapshotWork.outputs],
+        fileNames: files.map((file) => file.title),
+        driveUrl: snapshotWork.drive_url,
+        dateLabel: latestFileDate
+          ? `File terbaru ${latestFileDate}`
+          : `Snapshot ${publicSnapshot.generated_at}`,
+        files,
+      },
+    ]
+  : [];
 
 export const UT_PALETTE: PaletteColor[] = [
   {
@@ -184,7 +233,7 @@ export const assets: Asset[] = [
     formats: ["hex", "css variables"],
     rightsStatus: "Warna identitas resmi UT (terverifikasi)",
     version: "14 Desember 2026",
-    source: "Graphic Standard Manual UT, terverifikasi pada spike 14 Desember 2026",
+    source: "Graphic Standard Manual UT, terverifikasi 14 Desember 2026",
     description:
       "Dua warna identitas UT yang sudah terverifikasi. Klik swatch untuk menyalin HEX. Palet lengkap (turunan, CMYK, peran rinci) menunggu verifikasi GSM UT.",
     tags: ["warna", "brand", "hex", "biru", "kuning"],
@@ -460,8 +509,8 @@ export const assets: Asset[] = [
 ];
 
 export const snapshotMeta = {
-  generatedAt: snapshot.generated_at,
-  libraryCategories: snapshot.library_categories,
+  generatedAt: publicSnapshot.generated_at,
+  libraryCategories: publicSnapshot.library_categories,
   recordCount: files.length, // hanya publik, sama seperti yang ditampilkan
   mentahCount: files.filter((f) => f.stage === "mentah").length,
   finalCount: files.filter((f) => f.stage === "final").length,

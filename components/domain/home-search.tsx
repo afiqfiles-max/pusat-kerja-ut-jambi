@@ -46,6 +46,15 @@ export function HomeSearch() {
         </p>
       ) : null}
 
+      {!searching && works.length === 0 ? (
+        <section aria-label="Pekerjaan terbaru" className="space-y-3">
+          <h2 className="text-lg font-semibold">Pekerjaan terbaru</h2>
+          <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+            Belum ada pekerjaan publik.
+          </p>
+        </section>
+      ) : null}
+
       {foundWorks.length > 0 ? (
         <div className="space-y-3">
           <h2 className="text-lg font-semibold">

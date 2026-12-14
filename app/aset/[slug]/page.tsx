@@ -190,7 +190,7 @@ export default async function AsetDetailPage({
               ))}
             </ul>
             <p className="pt-3 text-sm text-muted-foreground">
-              Pekerjaan yang memakai aset ini belum dicatat di MVP.
+              Pekerjaan yang memakai aset ini belum dicatat di katalog.
             </p>
           </CardContent>
         </Card>

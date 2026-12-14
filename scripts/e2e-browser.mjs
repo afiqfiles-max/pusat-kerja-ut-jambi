@@ -87,38 +87,34 @@ check("satu h1", await evaluate(`document.querySelectorAll('h1').length`) === 1)
 check("semua img punya alt", await evaluate(`[...document.images].every(i => i.hasAttribute('alt'))`));
 check("skip link bisa fokus", await evaluate(`(() => { const a = document.querySelector('a[href="#konten-utama"]'); a.focus(); return document.activeElement === a; })()`));
 
-// 2. Filter pekerjaan: pilih kategori yang tidak cocok -> hasil kosong berubah
+// 2. Katalog pekerjaan kosong: filter tetap bekerja dan empty state jujur.
 await goto("/pekerjaan/");
-const before = await evaluate(`document.querySelectorAll('main a[href*="/pekerjaan/"]').length`);
+const workLinksBefore = await evaluate(`document.querySelectorAll('main a[href*="/pekerjaan/"]').length`);
+const emptyStateBefore = await evaluate(`document.body.textContent.includes('Belum ada pekerjaan publik')`);
 const changed = await evaluate(`(() => {
   const sel = document.querySelector('#filter-kategori');
   if (!sel) return 'no-select';
-  const opt = [...sel.options].find(o => o.value && o.value !== sel.value);
-  if (!opt) return 'no-option';
   const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
-  setter.call(sel, opt.value);
+  setter.call(sel, 'desain-poster');
   sel.dispatchEvent(new Event('change', { bubbles: true }));
-  return opt.value;
+  return sel.value;
 })()`);
 await sleep(600);
-const after = await evaluate(`document.querySelectorAll('main a[href*="/pekerjaan/"]').length`);
-check("filter kategori mengubah hasil", changed !== "no-select" && after !== before, `sebelum=${before} sesudah=${after} nilai=${changed}`);
+const workLinksAfter = await evaluate(`document.querySelectorAll('main a[href*="/pekerjaan/"]').length`);
+const emptyStateAfter = await evaluate(`document.body.textContent.includes('Belum ada pekerjaan publik')`);
+check(
+  "katalog kosong tetap kosong setelah filter kategori",
+  changed === "desain-poster" && workLinksBefore === 0 && workLinksAfter === 0 && emptyStateBefore && emptyStateAfter,
+  `sebelum=${workLinksBefore} sesudah=${workLinksAfter} nilai=${changed}`,
+);
 
-// 3. Tab mentah/final di detail pekerjaan
-await goto("/pekerjaan/spike-pekerjaan-dummy/");
-const tabFinal = await evaluate(`(() => {
-  const tab = [...document.querySelectorAll('[role="tab"]')].find(t => t.textContent.includes('02-final'));
-  if (!tab) return false;
-  tab.click();
-  return true;
-})()`);
-await sleep(600);
-const finalVisible = await evaluate(`(() => {
-  const panels = [...document.querySelectorAll('[role="tabpanel"]')];
-  const visible = panels.filter(p => !p.hidden && p.offsetParent !== null);
-  return visible.some(p => p.textContent.length > 0);
-})()`);
-check("tab 02-final bisa diklik dan panel tampil", tabFinal && finalVisible);
+// 3. Kalender dan rekap kosong tanpa label uji lama.
+await goto("/kalender/");
+check("kalender kosong", await evaluate(`document.body.textContent.includes('Belum ada jadwal kegiatan')`));
+check("kalender tanpa label uji lama", await evaluate(`!/spike|dummy/i.test(document.body.textContent)`));
+await goto("/rekap/");
+check("rekap nol pekerjaan", await evaluate(`document.body.textContent.includes('Belum ada pekerjaan publik')`));
+check("rekap tanpa label uji lama", await evaluate(`!/spike|dummy/i.test(document.body.textContent)`));
 
 // 4. Copy HEX palet
 await goto("/aset/palet-warna-ut/");

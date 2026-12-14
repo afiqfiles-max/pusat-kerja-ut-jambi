@@ -40,8 +40,8 @@ export default function HomePage() {
         </div>
         <dl className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
           {[
-            ["Pekerjaan (SPIKE)", String(works.length)],
-            ["File publik (SPIKE)", String(snapshotMeta.recordCount)],
+            ["Pekerjaan publik", String(works.length)],
+            ["File publik", String(snapshotMeta.recordCount)],
             ["Mentah / final", `${snapshotMeta.mentahCount} / ${snapshotMeta.finalCount}`],
             ["Aset terdaftar", String(assets.length)],
           ].map(([label, value]) => (
@@ -51,6 +51,12 @@ export default function HomePage() {
             </div>
           ))}
         </dl>
+        {works.length === 0 ? (
+          <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+            Belum ada pekerjaan publik. Katalog pekerjaan akan terisi dari kegiatan
+            nyata, sedangkan aset berulang diisi perlahan dari sumber yang sah.
+          </p>
+        ) : null}
       </section>
 
       <HomeSearch />

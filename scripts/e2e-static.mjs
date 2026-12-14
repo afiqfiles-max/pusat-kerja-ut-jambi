@@ -24,9 +24,8 @@ const server = createServer(async (req, res) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}${base}`;
 const checks = [
-  ["/", 200, "Satu tempat untuk pekerjaan"],
-  ["/pekerjaan/", 200, "SPIKE"],
-  ["/pekerjaan/spike-pekerjaan-dummy/", 200, "01-mentah"],
+  ["/", 200, "Belum ada pekerjaan publik"],
+  ["/pekerjaan/", 200, "Belum ada pekerjaan publik"],
   ["/aset/", 200, "Logo &amp; Identitas UT"],
   ["/aset/logo-identitas-ut/", 200, "logo-universitas-terbuka.png"],
   ["/aset/palet-warna-ut/", 200, "#034694"],
@@ -34,8 +33,8 @@ const checks = [
   ["/aset/tipografi-ut/", 200, "File ini tidak punya preview gambar"],
   ["/assets/templates-ut-jambi/preview/laporan-kegiatan-1.png", 200, null],
   ["/panduan-brand/", 200, "Panduan"],
-  ["/kalender/", 200, "Kalender"],
-  ["/rekap/", 200, "Rekap"],
+  ["/kalender/", 200, "Belum ada jadwal kegiatan"],
+  ["/rekap/", 200, "Belum ada pekerjaan publik"],
   ["/upload/", 200, "Kirim ke karantina"],
   ["/robots.txt", 200, "Disallow: /"],
   ["/assets/logo-universitas-terbuka.png", 200, null],
@@ -51,7 +50,17 @@ for (const [path, status, needle] of checks) {
   console.log(`${ok ? "PASS" : "FAIL"} ${path} HTTP ${response.status}`);
   if (!ok) failed++;
 }
+let forbiddenChecks = 0;
+for (const path of ["/", "/pekerjaan/", "/kalender/", "/rekap/"]) {
+  const text = await (await fetch(origin + path)).text();
+  const clean = !/spike|dummy/i.test(text);
+  forbiddenChecks++;
+  console.log(`${clean ? "PASS" : "FAIL"} ${path} tanpa label uji lama`);
+  if (!clean) failed++;
+}
+let imageChecks = 0;
 for (const path of ["/aset/template-laporan-kegiatan/", "/aset/tipografi-ut/", "/aset/"]) {
+  imageChecks++;
   const text = await (await fetch(origin + path)).text();
   const badImg = /<img[^>]+src="[^"]+\.(?:html|md|woff2|ttf|txt)(?:\?[^"]*)?"/i.test(text);
   console.log(`${badImg ? "FAIL" : "PASS"} ${path} no non-image img src`);
@@ -59,4 +68,4 @@ for (const path of ["/aset/template-laporan-kegiatan/", "/aset/tipografi-ut/", "
 }
 server.close();
 if (failed) process.exit(1);
-console.log(`E2E static ${checks.length}/${checks.length} PASS`);
+console.log(`E2E static ${checks.length + forbiddenChecks + imageChecks}/${checks.length + forbiddenChecks + imageChecks} PASS`);

@@ -13,7 +13,7 @@ const WAITING_SECTIONS = [
   {
     title: "Tipografi",
     slug: "tipografi-ut",
-    body: "Font resmi dan lisensinya menunggu verifikasi Graphic Standard Manual UT.",
+    body: "Red Hat Display tersedia sebagai font kerja generik berlisensi OFL. Font resmi GSM UT masih menunggu verifikasi.",
   },
   {
     title: "Karakter/Model",
@@ -28,7 +28,7 @@ const WAITING_SECTIONS = [
   {
     title: "Template",
     slug: "template-desain-poster",
-    body: "Template desain/poster, sertifikat, laporan, dan presentasi belum diisi. Folder Drive-nya sudah dibuat saat spike 14 Desember 2026.",
+    body: "Template generik UT Jambi untuk desain/poster, sertifikat, laporan, dan presentasi sudah tersedia. Template resmi UT Pusat belum ada di library.",
   },
 ];
 
@@ -75,13 +75,14 @@ export default function PanduanBrandPage() {
         <Hourglass aria-hidden />
         <AlertTitle>Sebagian panduan belum terisi</AlertTitle>
         <AlertDescription>
-          Logo PNG dan palet warna sudah tersedia. Tipografi, karakter/model,
-          fotografi, motion, dan template menunggu sumber resmi UT atau file dari Afiq.
-          SVG Pangkalpinang ditahan dan belum jadi master.
+          Logo PNG, palet warna, tipografi kerja, dan template generik UT Jambi sudah
+          tersedia. Karakter/model, fotografi, dan motion diisi perlahan setelah ada
+          sumber resmi UT atau file dari Afiq. SVG Pangkalpinang ditahan dan belum
+          jadi master.
         </AlertDescription>
       </Alert>
 
-      <section aria-label="Bagian menunggu sumber" className="grid gap-4 sm:grid-cols-2">
+      <section aria-label="Status bagian panduan" className="grid gap-4 sm:grid-cols-2">
         {WAITING_SECTIONS.map((section) => (
           <Card key={section.title}>
             <CardHeader>
@@ -90,7 +91,7 @@ export default function PanduanBrandPage() {
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground">{section.body}</p>
               <Button asChild variant="outline" size="sm">
-                <Link href={`/aset/${section.slug}/`} aria-label={`Lihat status aset ${section.title}`}>Lihat status aset</Link>
+                <Link href={`/aset/${section.slug}/`} aria-label={`Lihat aset ${section.title}`}>Lihat aset</Link>
               </Button>
             </CardContent>
           </Card>

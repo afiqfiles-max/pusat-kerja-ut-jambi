@@ -31,14 +31,14 @@ export default function RekapPage() {
         <h1 className="text-2xl font-bold">Rekap</h1>
         <p className="text-muted-foreground">
           Rekap mingguan (operasional) dan bulanan (evaluatif) dibuat dari data yang
-          sama dengan katalog. Angka di bawah dihitung dari snapshot SPIKE{" "}
+          sama dengan katalog. Angka di bawah dihitung dari katalog nyata per{" "}
           {snapshotMeta.generatedAt}; rekap Docs + mirror Sheet produksi belum aktif.
         </p>
       </div>
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          ["Pekerjaan (SPIKE)", works.length],
+          ["Pekerjaan publik", works.length],
           ["File publik", snapshotMeta.recordCount],
           ["File mentah", snapshotMeta.mentahCount],
           ["File final", snapshotMeta.finalCount],
@@ -73,6 +73,13 @@ export default function RekapPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
+                  {(rows as Array<[string, number]>).length === 0 ? (
+                    <TableRow>
+                      <TableCell className="text-muted-foreground" colSpan={2}>
+                        Belum ada file publik.
+                      </TableCell>
+                    </TableRow>
+                  ) : null}
                   {(rows as Array<[string, number]>).map(([label, count]) => (
                     <TableRow key={label}>
                       <TableCell>{label}</TableCell>
@@ -92,13 +99,13 @@ export default function RekapPage() {
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>
-            Spike 14 Desember 2026 membuktikan satu Docs rekap dummy dan satu Sheet
-            mirror dummy dengan angka cocok. Rekap mingguan/bulanan terjadwal belum
-            diaktifkan dan tidak diklaim jalan.
+            Angka pada halaman ini berasal langsung dari katalog publik. Rekap Docs
+            dan mirror Sheet produksi belum aktif, jadi halaman ini tidak mengklaim
+            keduanya sudah berjalan.
           </p>
           <p>
-            Backlog nyata, pekerjaan terhambat, dan deadline berikutnya belum ada
-            datanya karena katalog masih berisi pekerjaan dummy SPIKE.
+            Belum ada pekerjaan publik, sehingga backlog, pekerjaan terhambat, dan
+            deadline berikutnya juga belum ada datanya.
           </p>
         </CardContent>
       </Card>

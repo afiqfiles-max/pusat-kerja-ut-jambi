@@ -113,8 +113,8 @@ export function AssetList() {
 
       {results.length === 0 ? (
         <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          Tidak ada aset yang cocok. Sebagian besar kategori masih menunggu sumber
-          resmi/Afiq.
+          Tidak ada aset yang cocok. Sebagian kategori masih menunggu sumber
+          resmi/Afiq dan diisi perlahan.
         </p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

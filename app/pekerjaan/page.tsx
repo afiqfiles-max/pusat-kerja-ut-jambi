@@ -9,8 +9,8 @@ export default function PekerjaanPage() {
       <div>
         <h1 className="text-2xl font-bold">Pekerjaan</h1>
         <p className="text-muted-foreground">
-          Filter kategori, output, format, dan status berjalan di browser. Saat ini
-          baru ada pekerjaan dummy SPIKE dari snapshot 14 Desember 2026.
+          Filter kategori, output, format, dan status berjalan di browser. Belum ada
+          pekerjaan publik; katalog akan terisi dari kegiatan nyata.
         </p>
       </div>
       <WorkList />

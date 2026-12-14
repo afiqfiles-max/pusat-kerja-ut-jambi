@@ -22,7 +22,7 @@ export default function KalenderPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <CalendarDays className="size-4" aria-hidden /> Desember 2026
+            <CalendarDays className="size-4" aria-hidden /> Jadwal tercatat
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -34,7 +34,7 @@ export default function KalenderPage() {
               <div>
                 <p className="font-medium">{work.title}</p>
                 <p className="text-sm text-muted-foreground">
-                  {work.dateLabel} · tanggal spike dummy, bukan jadwal kegiatan nyata
+                  {work.dateLabel}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -45,10 +45,12 @@ export default function KalenderPage() {
               </div>
             </div>
           ))}
-          <p className="text-sm text-muted-foreground">
-            Belum ada jadwal kegiatan atau posting nyata yang dicatat. Kalender terisi
-            setelah pekerjaan nyata masuk katalog.
-          </p>
+          {works.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Belum ada jadwal kegiatan atau posting yang dicatat. Kalender terisi
+              setelah pekerjaan nyata masuk katalog.
+            </p>
+          ) : null}
         </CardContent>
       </Card>
     </div>

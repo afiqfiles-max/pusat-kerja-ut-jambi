@@ -4,12 +4,12 @@ import { filterAssets, filterWorks, matchesQuery, uniqueValues } from "../lib/se
 
 const works = [
   {
-    title: "SPIKE pekerjaan dummy",
+    title: "Poster kegiatan kampus",
     category: "desain-poster",
     outputs: ["foto", "poster", "spreadsheet"],
     formats: ["jpg", "png", "xlsx"],
-    status: "SPIKE — dummy",
-    fileNames: ["SPIKE-poster-final.png", "SPIKE-spreadsheet-final.xlsx"],
+    status: "publik",
+    fileNames: ["poster-final.png", "spreadsheet-final.xlsx"],
   },
   {
     title: "Liputan wisuda",
@@ -30,7 +30,7 @@ test("matchesQuery: semua kata kunci harus cocok, case-insensitive", () => {
 test("filterWorks: kategori desain-poster", () => {
   const result = filterWorks(works, { category: "desain-poster" });
   assert.equal(result.length, 1);
-  assert.equal(result[0].title, "SPIKE pekerjaan dummy");
+  assert.equal(result[0].title, "Poster kegiatan kampus");
 });
 
 test("filterWorks: output + format + status digabung (AND)", () => {

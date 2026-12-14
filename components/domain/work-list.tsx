@@ -143,8 +143,9 @@ function WorkListInner() {
 
       {results.length === 0 ? (
         <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          Tidak ada pekerjaan yang cocok. Longgarkan filter atau reset pencarian.
-          Data saat ini hanya pekerjaan dummy SPIKE.
+          {works.length === 0
+            ? "Belum ada pekerjaan publik. Katalog akan terisi dari kegiatan nyata, sedangkan aset berulang diisi perlahan."
+            : "Tidak ada pekerjaan yang cocok. Longgarkan filter atau reset pencarian."}
         </p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

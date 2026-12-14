@@ -18,7 +18,11 @@ import { categoryLabel, works, type FileRecord } from "@/lib/data";
 import { formatBytes } from "@/lib/utils";
 
 export function generateStaticParams() {
-  return works.map((work) => ({ slug: work.slug }));
+  // Next static export menolak array kosong. Sentinel ini tidak tertaut dari
+  // UI dan halaman di bawah langsung notFound() bila slug-nya dibuka.
+  return works.length > 0
+    ? works.map((work) => ({ slug: work.slug }))
+    : [{ slug: "__tanpa-pekerjaan__" }];
 }
 
 export async function generateMetadata({
@@ -144,8 +148,8 @@ export default async function PekerjaanDetailPage({
       </Card>
 
       <p className="text-sm text-muted-foreground">
-        Aset berulang yang dipakai, posting terkait, dan approval belum dicatat untuk
-        pekerjaan dummy SPIKE ini.
+        Aset berulang yang dipakai, posting terkait, dan approval dicatat setelah
+        pekerjaan ini dipublikasikan.
       </p>
     </div>
   );
